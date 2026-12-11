@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presidência — Simulador de Governo</title>
+<style>
+:root{--navy:#10243a;--navy2:#183b5b;--bg:#eef2f6;--card:#fff;--ink:#172536;--muted:#657487;--gold:#d7ad55;--line:#dbe2e9;--green:#18794e;--red:#b63c42}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:20px max(18px,calc((100% - 1180px)/2));border-bottom:4px solid var(--gold)}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d9e3ee}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top h1{margin:5px 0;font-size:clamp(22px,4vw,32px)}.top p{margin:4px 0;color:#d9e3ee}
+main{max-width:1180px;margin:20px auto;padding:0 14px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--navy2);color:white;font-weight:650;cursor:pointer}button.secondary{background:#e7edf3;color:var(--navy)}button.gold{background:var(--gold);color:#18283a}button.danger{background:var(--red)}
+button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px;box-shadow:0 2px 7px #10243a0a}.metric small{color:var(--muted);display:block}.metric strong{font-size:25px;display:block;margin:5px 0}.metric span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}.card h2{font-size:18px;margin:0 0 12px;color:var(--navy)}.card h3{font-size:15px;margin:14px 0 7px}.muted{color:var(--muted)}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#eaf0f5;color:var(--navy);font-size:12px;font-weight:650}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5df;border-radius:7px;background:white;color:var(--ink);font:inherit}textarea{min-height:85px;resize:vertical}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.status{font-size:12px;color:var(--muted)}.notice{padding:10px 12px;background:#fff8e8;border:1px solid #f0d99f;border-radius:8px;font-size:13px;color:#654d19}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+@media(max-width:430px){.grid{gap:8px}.card{padding:12px}.metric strong{font-size:21px}.formrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">República Federativa do Brasil · Gabinete Presidencial</div><h1>Simulador Presidencial</h1><p>Painel de governo · Mandato 2027–2030</p></div><div><span class="pill">SIMULAÇÃO</span></div></div></header>
+<main>
+<div class="bar">
+<button onclick="advanceMonth()" class="gold">Avançar um mês</button>
+<button class="secondary" onclick="resetGame()">Reiniciar simulação</button>
+<button class="secondary" onclick="showTab('congresso')">Congresso</button>
+<button class="secondary" onclick="showTab('propostas')">Projetos de lei</button>
+<button class="secondary" onclick="showTab('orcamento')">Orçamento</button>
+</div>
+<div class="notice">Os indicadores e acontecimentos deste jogo são fictícios e simulados para fins educativos. As regras institucionais foram simplificadas.</div>
+<section class="grid" style="margin-top:14px" id="metrics"></section>
+<div class="layout">
+<section class="card">
+<div id="tab-dashboard">
+<h2>Gabinete presidencial</h2>
+<p class="muted" id="dateLine">Janeiro de 2027 · Início do mandato</p>
+<h3>Resumo nacional</h3>
+<table><tbody id="summary"></tbody></table>
+<h3>Agenda e acontecimentos</h3><div id="events"></div>
+</div>
+<div id="tab-congresso" hidden>
+<h2>Congresso Nacional</h2><p class="muted">Apoio político simulado nas duas Casas.</p>
+<div id="congressStats"></div>
+<h3>Votação de proposta</h3><p>Selecione um projeto protocolado para simular sua votação.</p><select id="voteSelect"></select><button style="margin-top:10px" onclick="voteProject()">Simular votação</button><div id="voteResult" class="item"></div>
+</div>
+<div id="tab-propostas" hidden>
+<h2>Projetos de lei</h2><div id="projects"></div>
+<h3>Protocolar nova proposta</h3>
+<label for="plTitle">Título</label><input id="plTitle" placeholder="Ex.: Programa de melhoria da mobilidade">
+<label for="plDesc">Objetivo da proposta</label><textarea id="plDesc" placeholder="Descreva resumidamente o objetivo do projeto."></textarea>
+<button style="margin-top:10px" onclick="addProject()">Protocolar projeto</button>
+</div>
+<div id="tab-orcamento" hidden>
+<h2>Orçamento federal</h2><p class="muted">Distribua recursos simulados entre áreas. Total disponível: R$ 100 bilhões.</p>
+<div id="budgetFields"></div><p><strong>Total alocado: <span id="budgetTotal">0</span> bilhões</strong></p><button onclick="saveBudget()">Aplicar distribuição</button><div id="budgetMessage" class="item"></div>
+</div>
+</section>
+<aside class="card">
+<h2>Decisões do governo</h2>
+<p class="muted">Escolha uma medida para observar efeitos simulados nos indicadores.</p>
+<div class="item"><strong>Programa de infraestrutura</strong><p class="status">Aumenta investimento e pode elevar a dívida no curto prazo.</p><button onclick="decision('infra')">Priorizar infraestrutura</button></div>
+<div class="item"><strong>Contenção de despesas</strong><p class="status">Reduz gastos, mas pode diminuir o ritmo de investimentos.</p><button onclick="decision('fiscal')">Conter despesas</button></div>
+<div class="item"><strong>Programa de emprego</strong><p class="status">Estimula atividade econômica e reduz o desemprego gradualmente.</p><button onclick="decision('jobs')">Estimular emprego</button></div>
+<div class="item"><strong>Educação pública</strong><p class="status">Amplia investimentos em escolas e qualificação.</p><button onclick="decision('edu')">Ampliar educação</button></div>
+<h3>Ministérios</h3><div id="ministries"></div>
+<label for="minister">Nomear ministro(a)</label><select id="minister"><option>Fazenda</option><option>Educação</option><option>Saúde</option><option>Justiça</option><option>Meio Ambiente</option><option>Transportes</option></select>
+<input id="ministerName" placeholder="Nome fictício do ministro" style="margin-top:7px"><button class="secondary" style="margin-top:7px" onclick="appoint()">Confirmar nomeação</button>
+</aside>
+</div>
+</main>
+<footer>Simulador educativo não oficial · Dados inteiramente fictícios · Versão 1.0</footer>
+<script>
+const initial=()=>({month:0,year:2027,pib:2.1,inflation:4.5,selic:12.25,unemployment:7.8,debt:78.2,approval:52,senate:48,chamber:51,projects:[{id:1,title:"PL 001/2027 — Programa Nacional de Modernização das Escolas",desc:"Modernizar a infraestrutura das escolas públicas com tecnologia, acessibilidade e instalações físicas adequadas.",status:"Protocolado na Câmara — aguardando análise."}],events:["O novo governo inicia o mandato com prioridades definidas para educação, infraestrutura e equilíbrio fiscal."],budget:{Educação:20,Saúde:20,Infraestrutura:20,Segurança:10,Assistência:15,MeioAmbiente:5,Outros:10},ministries:{Fazenda:"A definir",Educação:"A definir",Saúde:"A definir",Justiça:"A definir"}});
+let s=initial();const fmt=n=>n.toFixed(1).replace(".",",");
+function render(){document.getElementById("dateLine").textContent=`${["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][s.month%12]} de ${s.year}`;
+const ms=[["PIB (crescimento)",fmt(s.pib)+"%","Variação anual simulada"],["Inflação",fmt(s.inflation)+"%","Índice simulado"],["Taxa Selic",fmt(s.selic)+"%","Taxa básica simulada"],["Desemprego",fmt(s.unemployment)+"%","Taxa simulada"],["Dívida/PIB",fmt(s.debt)+"%","Dívida pública simulada"],["Aprovação",Math.round(s.approval)+"%","Avaliação do governo"],["Apoio na Câmara",s.chamber+"%","Base estimada"],["Apoio no Senado",s.senate+"%","Base estimada"]];
+document.getElementById("metrics").innerHTML=ms.map(x=>`<div class="card metric"><small>${x[0]}</small><strong>${x[1]}</strong><span>${x[2]}</span></div>`).join("");
+document.getElementById("summary").innerHTML=[["Produto Interno Bruto", "US$ 2,1 trilhões (base fictícia)"],["Resultado primário","-0,5% do PIB"],["Mercado de ações","Ibovespa: 128.000 pontos (simulado)"],["Expectativa de vida","76,4 anos (base fictícia)"],["IDH","0,760 (base fictícia)"]].map(r=>`<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td></tr>`).join("");
+document.getElementById("events").innerHTML=s.events.slice(-5).reverse().map(e=>`<div class="item">${e}</div>`).join("");
+document.getElementById("congressStats").innerHTML=`<p>Câmara dos Deputados: <strong>${s.chamber}%</strong> de apoio estimado</p><p>Senado Federal: <strong>${s.senate}%</strong> de apoio estimado</p>`;
+document.getElementById("projects").innerHTML=s.projects.map(p=>`<div class="item"><strong>${p.title}</strong><p>${p.desc}</p><span class="status">${p.status}</span></div>`).join("");
+document.getElementById("voteSelect").innerHTML=s.projects.map(p=>`<option value="${p.id}">${p.title}</option>`).join("");
+document.getElementById("ministries").innerHTML=Object.entries(s.ministries).map(([k,v])=>`<div class="item"><strong>${k}</strong><span class="status">${v}</span></div>`).join("");
+document.getElementById("budgetFields").innerHTML=Object.entries(s.budget).map(([k,v])=>`<label>${k} (R$ bilhões)<input type="number" min="0" max="100" value="${v}" data-budget="${k}" onchange="budgetSum()"></label>`).join("");budgetSum();
+}
+function showTab(t){["dashboard","congresso","propostas","orcamento"].forEach(x=>document.getElementById("tab-"+x).hidden=x!==t);window.scrollTo({top:0,behavior:"smooth"})}
+function decision(k){if(k==="infra"){s.pib+=.15;s.debt+=.5;s.approval+=2;s.events.push("O governo priorizou infraestrutura: investimento e atividade econômica receberam impulso simulado.");}if(k==="fiscal"){s.debt-=.4;s.inflation-=.1;s.approval-=1;s.events.push("O governo anunciou contenção de despesas, com melhora fiscal simulada e custo político.");}if(k==="jobs"){s.unemployment=Math.max(3,s.unemployment-.2);s.pib+=.1;s.approval+=1.5;s.events.push("O programa de emprego foi lançado; os efeitos simulados começam a aparecer.");}if(k==="edu"){s.approval+=1;s.events.push("O governo ampliou a prioridade orçamentária para educação pública.");}render()}
+function advanceMonth(){s.month++;if(s.month===12){s.month=0;s.year++}s.pib+=(Math.random()-.45)*.12;s.inflation=Math.max(1,s.inflation+(Math.random()-.5)*.18);s.unemployment=Math.max(3,s.unemployment+(Math.random()-.55)*.12);s.debt+= (Math.random()-.48)*.18;s.approval=Math.max(10,Math.min(90,s.approval+(Math.random()-.5)*2));s.events.push(`Relatório mensal de ${document.getElementById("dateLine").textContent}: indicadores atualizados pelo motor de simulação.`);render()}
+function addProject(){let t=document.getElementById("plTitle").value.trim(),d=document.getElementById("plDesc").value.trim();if(!t||!d){alert("Preencha o título e o objetivo.");return}s.projects.push({id:Date.now(),title:`PL ${String(s.projects.length+1).padStart(3,"0")}/2027 — ${t}`,desc:d,status:"Protocolado — aguardando análise na Câmara."});document.getElementById("plTitle").value="";document.getElementById("plDesc").value="";render();showTab("propostas")}
+function voteProject(){let p=s.projects.find(x=>x.id==document.getElementById("voteSelect").value);if(!p)return;let yes=Math.round((s.chamber+s.senate)/2+(Math.random()*20-10));let pass=yes>=50;p.status=pass?"Aprovado na votação simulada.":"Rejeitado na votação simulada.";document.getElementById("voteResult").textContent=`Resultado fictício: ${yes}% de apoio. ${p.status}`;render();document.getElementById("voteResult").textContent=`Resultado fictício: ${yes}% de apoio. ${p.status}`}
+function budgetSum(){let vals=[...document.querySelectorAll("[data-budget]")].map(x=>Number(x.value)||0);document.getElementById("budgetTotal").textContent=fmt(vals.reduce((a,b)=>a+b,0))}
+function saveBudget(){let vals=[...document.querySelectorAll("[data-budget]")];let total=vals.reduce((a,x)=>a+(Number(x.value)||0),0);if(total>100){document.getElementById("budgetMessage").textContent="A distribuição ultrapassa R$ 100 bilhões. Ajuste os valores.";return}vals.forEach(x=>s.budget[x.dataset.budget]=Number(x.value)||0);document.getElementById("budgetMessage").textContent="Distribuição orçamentária aplicada à simulação."}
+function appoint(){let k=document.getElementById("minister").value,n=document.getElementById("ministerName").value.trim();if(!n){alert("Digite um nome fictício.");return}s.ministries[k]=n;document.getElementById("ministerName").value="";render()}
+function resetGame(){if(confirm("Reiniciar e apagar o progresso desta sessão?")){s=initial();render();showTab("dashboard")}}
+render();
+</script>
+</body></html>
