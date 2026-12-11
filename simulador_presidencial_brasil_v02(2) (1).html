@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presidência — Simulador de Governo</title>
+<style>
+:root{--navy:#10243a;--navy2:#183b5b;--gold:#d5ad55;--bg:#eef2f5;--card:#fff;--ink:#1c2935;--muted:#687887;--line:#dce3e9;--green:#16835d;--red:#b84c4c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:20px 18px;border-bottom:4px solid var(--gold)}
+header .top{max-width:1180px;margin:auto;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:750;letter-spacing:.04em}.sub{color:#c8d5e0;font-size:12px;margin-top:3px}
+main{max-width:1180px;margin:20px auto;padding:0 14px;display:grid;grid-template-columns:220px 1fr;gap:18px}
+nav,.panel,.metric{background:var(--card);border:1px solid var(--line);border-radius:10px}
+nav{padding:9px;height:max-content;position:sticky;top:12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 10px;border-radius:7px;color:#34495a;font-weight:600;cursor:pointer}
+nav button.active,nav button:hover{background:#e9eff4;color:var(--navy)}
+.content{min-width:0}.page{display:none}.page.active{display:block}
+h1{font-size:23px;margin:2px 0 5px;color:var(--navy)}.lead{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:15px}
+.metric{padding:13px}.metric small{color:var(--muted);display:block;font-weight:600}.metric strong{font-size:22px;display:block;margin:5px 0 1px;color:var(--navy)}.metric span{font-size:12px;color:var(--muted)}
+.panel{padding:16px;margin-bottom:14px}.panel h2{font-size:17px;margin:0 0 12px;color:var(--navy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button,.btn{background:var(--navy2);color:white;border:0;border-radius:7px;padding:10px 13px;font-weight:650;cursor:pointer}
+button.secondary{background:#e8edf2;color:var(--navy)}button.gold{background:#9a7429}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid #cbd5de;border-radius:7px;padding:10px;font:inherit;background:white;color:var(--ink);margin:5px 0 10px}
+textarea{min-height:95px;resize:vertical}label{font-weight:650;font-size:13px;color:#405363}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:10px 7px}th{color:var(--muted);font-size:12px}
+.tag{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf2f6;color:#41566a;font-size:12px;font-weight:700}
+.log{max-height:240px;overflow:auto}.log p{border-bottom:1px solid var(--line);padding:8px 0;margin:0;font-size:13px}
+.notice{background:#fff8e8;border:1px solid #ead8a9;border-radius:8px;padding:11px;color:#665326;font-size:13px}
+.bar{height:9px;background:#e6ebef;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:800px){main{grid-template-columns:1fr}nav{position:static;display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;font-size:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">REPÚBLICA FEDERATIVA DO BRASIL</div><div class="sub">GABINETE DA PRESIDÊNCIA · SIMULADOR DE GOVERNO</div></div><div><span class="tag" id="dateTag">Janeiro de 2027</span> <span class="tag">MODO SIMULAÇÃO</span></div></div></header>
+<main>
+<nav id="nav">
+<button class="active" data-page="inicio">▦ Visão geral</button>
+<button data-page="economia">▤ Economia</button>
+<button data-page="social">◉ Indicadores sociais</button>
+<button data-page="orcamento">▣ Orçamento</button>
+<button data-page="congresso">▥ Congresso</button>
+<button data-page="propostas">＋ Propostas e PLs</button>
+<button data-page="ministerios">▤ Ministérios</button>
+<button data-page="instituicoes">⚖ Instituições</button>
+<button data-page="eleicoes">♙ Partidos e eleições</button>
+</nav>
+<section class="content">
+<div class="page active" id="inicio"><h1>Painel presidencial</h1><p class="lead">Acompanhe a situação nacional e tome decisões de governo.</p>
+<div class="grid" id="metrics"></div>
+<div class="panel"><div class="row"><div><h2>Agenda presidencial</h2><div id="agenda">Início do mandato. Organize prioridades e articule sua base no Congresso.</div></div><button onclick="advance()">Avançar um mês</button></div></div>
+<div class="panel"><h2>Últimos acontecimentos</h2><div class="log" id="log"></div></div>
+<div class="notice">Os números e acontecimentos deste protótipo são fictícios e servem apenas para a simulação. Não representam dados oficiais em tempo real.</div>
+</div>
+<div class="page" id="economia"><h1>Economia e mercado</h1><p class="lead">Indicadores macroeconômicos simulados.</p><div class="grid" id="econMetrics"></div><div class="panel"><h2>Decisões econômicas</h2><div class="row"><div><label>Medida econômica</label><select id="econChoice"><option value="investment">Ampliar investimento público</option><option value="tax">Reduzir impostos</option><option value="spending">Conter despesas</option><option value="credit">Estimular crédito</option></select></div><div><label>Intensidade</label><select id="econLevel"><option value="1">Moderada</option><option value="2">Forte</option></select></div><button onclick="economicDecision()">Aplicar medida</button></div></div></div>
+<div class="page" id="social"><h1>Indicadores sociais</h1><p class="lead">Condições de vida e desenvolvimento humano.</p><div class="grid" id="socialMetrics"></div><div class="panel"><h2>Prioridades sociais</h2><p>Investimentos em educação, saúde e infraestrutura podem melhorar indicadores ao longo do tempo, com impacto fiscal.</p></div></div>
+<div class="page" id="orcamento"><h1>Orçamento federal</h1><p class="lead">Alocação anual simplificada de recursos.</p><div class="grid" id="budgetMetrics"></div><div class="panel"><h2>Adicionar investimento</h2><label>Área</label><select id="budgetArea"><option>Educação</option><option>Saúde</option><option>Infraestrutura</option><option>Segurança pública</option><option>Ciência e tecnologia</option></select><label>Valor (R$ bilhões)</label><input id="budgetValue" type="number" min="1" max="100" value="5"><button onclick="invest()">Autorizar investimento</button></div><div class="panel"><h2>Despesas por área</h2><div id="budgetList"></div></div></div>
+<div class="page" id="congresso"><h1>Congresso Nacional</h1><p class="lead">Negociação política e votação de matérias.</p><div class="grid" id="congressMetrics"></div><div class="panel"><h2>Articulação política</h2><p>Use a articulação para ampliar apoio à agenda do Executivo.</p><button onclick="negotiate()">Negociar com lideranças</button> <button class="secondary" onclick="votePL()">Votar PL 001/2027 na Câmara</button><p id="voteResult"></p></div><div class="panel"><h2>Tramitação em destaque</h2><b>PL 001/2027 — Programa Nacional de Modernização das Escolas</b><p id="plStatus">Protocolado na Câmara dos Deputados · aguardando análise inicial.</p></div></div>
+<div class="page" id="propostas"><h1>Propostas legislativas</h1><p class="lead">Redija e protocole iniciativas do Poder Executivo.</p><div class="panel"><h2>Nova proposta</h2><label>Nome da proposta</label><input id="plTitle" placeholder="Ex.: Programa Nacional de..." maxlength="100"><label>Objetivo e resumo</label><textarea id="plDesc" placeholder="Descreva o objetivo, público atendido e principais medidas."></textarea><label>Área temática</label><select id="plArea"><option>Educação</option><option>Saúde</option><option>Economia</option><option>Infraestrutura</option><option>Meio ambiente</option><option>Segurança pública</option><option>Administração pública</option></select><button onclick="createPL()">Protocolar proposta</button></div><div class="panel"><h2>Matérias protocoladas</h2><div id="plList"></div></div></div>
+<div class="page" id="ministerios"><h1>Ministérios</h1><p class="lead">Composição da equipe de governo.</p><div class="panel"><h2>Nomear ministro(a)</h2><label>Ministério</label><select id="ministry"><option>Fazenda</option><option>Educação</option><option>Saúde</option><option>Justiça e Segurança Pública</option><option>Defesa</option><option>Meio Ambiente</option><option>Planejamento</option><option>Relações Exteriores</option></select><label>Nome</label><input id="ministerName" placeholder="Nome da pessoa"><button onclick="appoint()">Confirmar nomeação</button></div><div class="panel"><h2>Equipe atual</h2><div id="ministryList"></div></div></div>
+<div class="page" id="instituicoes"><h1>Instituições da República</h1><p class="lead">Órgãos de Estado e suas atribuições gerais.</p><div class="panel"><h2>Supremo Tribunal Federal (STF)</h2><p>Exerce a guarda da Constituição e julga matérias constitucionais nos termos da lei. O Executivo não dirige nem controla o Tribunal.</p></div><div class="panel"><h2>Procuradoria-Geral da República (PGR)</h2><p>Chefia o Ministério Público Federal. Atua na defesa da ordem jurídica e pode exercer atribuições perante os tribunais superiores.</p></div><div class="panel"><h2>Agência Brasileira de Inteligência (ABIN)</h2><p>Produz conhecimentos para apoiar decisões do Estado, respeitando a Constituição e os controles legais.</p></div><div class="panel"><h2>Banco Central</h2><p>Autarquia de natureza especial responsável pela política monetária e estabilidade do poder de compra da moeda, com autonomia legal.</p></div></div>
+<div class="page" id="eleicoes"><h1>Partidos e eleições</h1><p class="lead">Organize sua legenda e acompanhe a aprovação do governo.</p><div class="panel"><h2>Criar partido fictício</h2><label>Sigla</label><input id="partyAcronym" maxlength="8" placeholder="Ex.: PNR"><label>Nome</label><input id="partyName" placeholder="Nome do partido"><button onclick="createParty()">Registrar partido no simulador</button></div><div class="panel"><h2>Partidos cadastrados</h2><div id="partyList"></div></div><div class="panel"><h2>Próxima eleição</h2><p>O calendário eleitoral e as regras de campanha serão aprofundados em uma próxima versão. A aprovação atual é um indicador simplificado.</p><div class="bar"><i id="approvalBar" style="width:54%"></i></div><p id="approvalText"></p></div></div>
+</section></main><footer>Simulador institucional independente · Protótipo local v0.2 · Dados fictícios</footer>
+<script>
+const state={month:0,year:2027,gdp:2.18,fx:5.35,inflation:4.4,approval:54,unemployment:7.8,debt:76.2,idh:.765,life:76.4,ibov:128000,selic:11.25,growth:2.1,primary:-0.5,revenue:2400,expenses:2520,support:51,education:420,health:380,infrastructure:160,security:110,science:75,pls:[{id:"001/2027",title:"Programa Nacional de Modernização das Escolas",desc:"Modernizar a infraestrutura das escolas públicas com tecnologia, acessibilidade e instalações físicas adequadas.",area:"Educação",status:"Protocolado na Câmara dos Deputados · aguardando análise inicial."}],ministers:{"Fazenda":"A definir","Educação":"A definir","Saúde":"A definir","Justiça e Segurança Pública":"A definir"},parties:[]};
+const fmt=(n,d=1)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function metric(label,value,sub=""){return `<div class="metric"><small>${label}</small><strong>${value}</strong><span>${sub}</span></div>`}
+function render(){document.getElementById("dateTag").textContent=monthName();document.getElementById("metrics").innerHTML=[metric("PIB nominal","US$ "+fmt(state.gdp,2)+" tri","Produto interno bruto"),metric("Inflação"," "+fmt(state.inflation)+"%","12 meses"),metric("Aprovação"," "+fmt(state.approval,0)+"%","Avaliação do governo"),metric("Desemprego"," "+fmt(state.unemployment)+"%","Taxa simulada"),metric("Dólar","R$ "+fmt(state.fx,2),"Cotação simulada"),metric("Dívida / PIB",fmt(state.debt)+"%","Dívida bruta"),metric("IDH",fmt(state.idh,3),"Índice simulado"),metric("Apoio no Congresso",fmt(state.support,0)+"%","Base estimada")].join("");
+document.getElementById("econMetrics").innerHTML=[metric("PIB","US$ "+fmt(state.gdp,2)+" tri"),metric("Crescimento",fmt(state.growth)+"%"),metric("Selic",fmt(state.selic)+"%"),metric("Ibovespa",Math.round(state.ibov).toLocaleString("pt-BR")),metric("Câmbio","R$ "+fmt(state.fx,2)),metric("Inflação",fmt(state.inflation)+"%"),metric("Resultado primário",fmt(state.primary)+"% do PIB"),metric("Dívida bruta",fmt(state.debt)+"% do PIB")].join("");
+document.getElementById("socialMetrics").innerHTML=[metric("IDH",fmt(state.idh,3)),metric("Expectativa de vida",fmt(state.life)+" anos"),metric("Desemprego",fmt(state.unemployment)+"%"),metric("Aprovação",fmt(state.approval,0)+"%")].join("");
+document.getElementById("budgetMetrics").innerHTML=[metric("Receita anual","R$ "+fmt(state.revenue,0)+" bi"),metric("Despesa anual","R$ "+fmt(state.expenses,0)+" bi"),metric("Resultado","R$ "+fmt(state.revenue-state.expenses,0)+" bi"),metric("Dívida / PIB",fmt(state.debt)+"%")].join("");
+document.getElementById("budgetList").innerHTML=Object.entries({Educação:state.education,Saúde:state.health,Infraestrutura:state.infrastructure,"Segurança pública":state.security,"Ciência e tecnologia":state.science}).map(([k,v])=>`<p>${k}: <b>R$ ${fmt(v,0)} bilhões</b></p>`).join("");
+document.getElementById("congressMetrics").innerHTML=[metric("Apoio estimado",fmt(state.support,0)+"%"),metric("Oposição",fmt(100-state.support,0)+"%"),metric("Matérias registradas",state.pls.length),metric("Legislatura","2027–2030")].join("");
+document.getElementById("plStatus").textContent=state.pls[0].status;
+document.getElementById("plList").innerHTML=state.pls.map(p=>`<div style="border-bottom:1px solid var(--line);padding:9px 0"><b>PL ${p.id} — ${esc(p.title)}</b><p>${esc(p.desc)}</p><span class="tag">${esc(p.status)}</span></div>`).join("");
+document.getElementById("ministryList").innerHTML=Object.entries(state.ministers).map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join("");
+document.getElementById("partyList").innerHTML=state.parties.length?state.parties.map(p=>`<p><b>${esc(p.acronym)}</b> — ${esc(p.name)}</p>`).join(""):"Nenhum partido criado.";
+document.getElementById("approvalBar").style.width=state.approval+"%";document.getElementById("approvalText").textContent="Aprovação simulada: "+fmt(state.approval,0)+"%.";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function monthName(){return new Date(2027, state.month).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}
+function log(s){let el=document.getElementById("log");el.innerHTML=`<p><b>${monthName()}:</b> ${esc(s)}</p>`+el.innerHTML}
+function advance(){state.month++;if(state.month%12===0)state.year++;let r=()=>Math.random()-.5;state.growth=Math.max(-3,Math.min(5,state.growth+r()*.3));state.inflation=Math.max(1,state.inflation+r()*.22);state.fx=Math.max(3.5,state.fx+r()*.12);state.unemployment=Math.max(4,state.unemployment+r()*.18);state.approval=Math.max(15,Math.min(85,state.approval+r()*2));state.gdp*=1+state.growth/1200;state.debt+=((state.expenses-state.revenue)/state.revenue)*.12;state.idh=Math.min(.9,state.idh+.0003);log("Novo mês iniciado. Indicadores econômicos e sociais foram atualizados.");render()}
+function economicDecision(){let c=document.getElementById("econChoice").value,n=Number(document.getElementById("econLevel").value);if(c==="investment"){state.expenses+=20*n;state.growth+=.25*n;state.approval+=1*n;log("Governo ampliou investimentos públicos; houve estímulo à atividade e aumento de despesas.")}if(c==="tax"){state.revenue-=15*n;state.approval+=.8*n;state.growth+=.12*n;log("Redução tributária aprovada; receita estimada caiu e a atividade recebeu estímulo.")}if(c==="spending"){state.expenses-=18*n;state.primary+=.25*n;state.approval-=.6*n;log("Contenção de despesas anunciada; melhora fiscal com custo político.")}if(c==="credit"){state.growth+=.2*n;state.inflation+=.08*n;log("Medidas de estímulo ao crédito adotadas; atividade pode acelerar com pressão inflacionária.")}render()}
+function invest(){let area=document.getElementById("budgetArea").value,v=Number(document.getElementById("budgetValue").value);if(!(v>0&&v<=100)){alert("Informe um valor entre 1 e 100 bilhões.");return}let key={"Educação":"education","Saúde":"health","Infraestrutura":"infrastructure","Segurança pública":"security","Ciência e tecnologia":"science"}[area];state[key]+=v;state.expenses+=v;log(`Investimento de R$ ${v} bilhões autorizado para ${area}.`);render()}
+function negotiate(){let gain=4+Math.round(Math.random()*5);state.support=Math.min(85,state.support+gain);log(`Rodada de articulação concluída. Apoio estimado aumentou ${gain} pontos percentuais.`);render()}
+function votePL(){let p=state.pls[0];if(state.support>=55){p.status="Aprovado na Câmara dos Deputados · encaminhado ao Senado Federal.";state.support-=2;document.getElementById("voteResult").textContent="Simulação: o projeto obteve maioria e foi aprovado na Câmara."}else{p.status="Não alcançou maioria na votação simulada da Câmara.";document.getElementById("voteResult").textContent="Simulação: projeto rejeitado nesta votação. Reforce a articulação e tente novamente."}log("Resultado de votação registrado para o PL 001/2027.");render()}
+function createPL(){let title=document.getElementById("plTitle").value.trim(),desc=document.getElementById("plDesc").value.trim(),area=document.getElementById("plArea").value;if(!title||!desc){alert("Preencha o nome e o resumo da proposta.");return}let num=String(state.pls.length+1).padStart(3,"0")+"/2027";state.pls.push({id:num,title,desc,area,status:"Protocolado no sistema · aguardando despacho inicial."});document.getElementById("plTitle").value="";document.getElementById("plDesc").value="";log("Nova proposta protocolada: "+title+".");render()}
+function appoint(){let m=document.getElementById("ministry").value,n=document.getElementById("ministerName").value.trim();if(!n){alert("Informe o nome.");return}state.ministers[m]=n;document.getElementById("ministerName").value="";log("Nomeação registrada para o Ministério de "+m+".");render()}
+function createParty(){let a=document.getElementById("partyAcronym").value.trim().toUpperCase(),n=document.getElementById("partyName").value.trim();if(!a||!n){alert("Preencha a sigla e o nome.");return}if(state.parties.some(p=>p.acronym===a)){alert("Essa sigla já está cadastrada.");return}state.parties.push({acronym:a,name:n});document.getElementById("partyAcronym").value="";document.getElementById("partyName").value="";log("Partido fictício "+a+" registrado.");render()}
+document.getElementById("nav").addEventListener("click",e=>{let b=e.target.closest("button[data-page]");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page))});
+log("Mandato iniciado. O PL 001/2027 está protocolado na Câmara.");render();
+</script>
+</body></html>
