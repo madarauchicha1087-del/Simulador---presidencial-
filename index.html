@@ -2,6 +2,164 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d0b">
+<title>Presidência — Simulador de Governo v0.6</title>
+<style>
+:root{--bg:#080b09;--surface:#101612;--surface2:#151e18;--surface3:#1b2820;--line:#26372c;--text:#edf5ef;--muted:#9aaba0;--green:#22c55e;--green2:#16a34a;--greenSoft:#153522;--red:#ef6464;--redSoft:#351a1b;--amber:#e5b85c;--blue:#75a9db;--radius:13px;--shadow:0 12px 32px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#15321f 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{border-bottom:1px solid var(--line);background:#090e0bdf;backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+.top{max-width:1440px;margin:auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brandline{display:flex;align-items:center;gap:12px}.seal{width:39px;height:39px;border:1px solid #287443;border-radius:11px;display:grid;place-items:center;color:var(--green);font-size:20px;background:var(--greenSoft)}
+.brand{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}.title{font-size:19px;font-weight:750;letter-spacing:-.02em}.subtitle{font-size:11px;color:var(--muted)}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px}.chip strong{color:var(--text)}
+main{max-width:1440px;margin:0 auto;padding:22px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+nav{align-self:start;position:sticky;top:88px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:9px;box-shadow:var(--shadow)}
+.navlabel{padding:10px 10px 6px;color:#718378;font-size:10px;letter-spacing:.14em;font-weight:800;text-transform:uppercase}
+nav button{width:100%;border:0;background:transparent;color:var(--muted);text-align:left;padding:10px 11px;border-radius:8px;font:600 13px inherit;cursor:pointer;display:flex;align-items:center;gap:10px}
+nav button:hover{background:var(--surface2);color:var(--text)}nav button.active{background:var(--greenSoft);color:#8bf0aa;box-shadow:inset 3px 0 var(--green)}
+.navicon{width:18px;text-align:center;font-size:15px}
+.content{min-width:0}.page{display:none}.page.active{display:block}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 17px}.pagehead h1{margin:0;font-size:25px;letter-spacing:-.04em}.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+.btn{border:1px solid #287b45;background:linear-gradient(135deg,#1c9b4b,#16753a);color:white;padding:10px 14px;border-radius:8px;font-weight:750;cursor:pointer;box-shadow:0 5px 14px #16a34a22}.btn:hover{filter:brightness(1.1)}.btn.secondary{background:var(--surface2);border-color:var(--line);color:var(--text);box-shadow:none}.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted);box-shadow:none}.btn.danger{background:var(--redSoft);border-color:#743638;color:#ffaaaa;box-shadow:none}.btn.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:14px}
+.metric,.panel{background:linear-gradient(145deg,#131b16,#0f1511);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.metric{padding:14px;min-width:0}.metric small{display:block;color:var(--muted);font-weight:650;font-size:11px}.metric strong{display:block;font-size:24px;letter-spacing:-.04em;margin:5px 0 1px}.metric span{font-size:11px;color:#829389}.metric .positive{color:#66dc8b}.metric .negative{color:#ff8585}
+.panel{padding:17px;margin-bottom:14px}.panel h2{font-size:15px;margin:0 0 12px}.panel h3{font-size:13px;margin:15px 0 7px}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+.split{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.stack{display:grid;gap:14px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #223027}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv strong{text-align:right}
+.event{border-left:2px solid #287b45;padding:8px 0 8px 12px;margin:9px 0;color:#c9d6cd;font-size:12px}.event time{display:block;color:#6f8376;font-size:10px;margin-bottom:2px}
+.notice{border:1px solid #65502a;background:#292315;color:#e8d5a8;padding:11px 13px;border-radius:9px;font-size:12px;margin-bottom:14px}
+label{display:block;color:#a9b9ae;font-size:12px;font-weight:700;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#0b110d;color:var(--text);border-radius:8px;padding:10px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#26964d;box-shadow:0 0 0 3px #22c55e19}textarea{min-height:90px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:420px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:#829389;font-size:10px;text-transform:uppercase;letter-spacing:.08em}td{color:#d9e4dc}
+.tag{display:inline-flex;align-items:center;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800;background:#1b2b20;color:#8ee9a8;border:1px solid #285437}.tag.warn{background:#302719;color:#f0cf86;border-color:#65502a}.tag.bad{background:#351d1e;color:#ff9c9c;border-color:#6b3437}.tag.neutral{background:#1a2220;color:#aab9b0;border-color:#35423a}
+.progress{height:7px;background:#26342b;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#16843e,#4ade80);border-radius:99px}
+.project{padding:13px 0;border-bottom:1px solid var(--line)}.project:last-child{border:0}.project strong{display:block}.project p{margin:5px 0;color:var(--muted);font-size:12px}
+.election-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0}.map-state{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:7px;padding:9px 4px;font-weight:800;cursor:pointer}.map-state:hover,.map-state.selected{outline:2px solid var(--green)}.map-state.player-win{background:#174b2b;border-color:#2d9a50}.map-state.other-win{background:#302719;border-color:#80672f}.map-state small{display:block;font-size:9px;color:var(--muted);font-weight:500}.result-block{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.steps{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.step{font-size:10px;padding:5px 7px;border-radius:6px;background:#1a211d;color:#738379;border:1px solid #29372e}.step.done{background:#153522;color:#8be5a4;border-color:#28643b}.step.current{border-color:var(--green);color:#b5f4c5}
+footer{text-align:center;color:#617268;font-size:11px;padding:20px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:14px}nav{position:static;display:flex;overflow-x:auto;gap:3px}nav .navlabel{display:none}nav button{white-space:nowrap;width:auto;flex:0 0 auto}.split{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:12px 14px}}
+@media(max-width:520px){.election-map{grid-template-columns:repeat(4,minmax(0,1fr))}.top{align-items:flex-start}.title{font-size:16px}.subtitle{max-width:190px}.header-right .chip:nth-child(2){display:none}main{padding:11px}.grid{gap:8px}.metric{padding:11px}.metric strong{font-size:20px}.pagehead{align-items:flex-start;flex-direction:column}.pagehead h1{font-size:22px}.panel{padding:13px}.formgrid{grid-template-columns:1fr}.row .btn{width:100%}nav button{font-size:11px;padding:9px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="brandline"><div class="seal">✦</div><div><div class="brand">REPÚBLICA FEDERATIVA DO BRASIL</div><div class="title">Simulador Presidencial</div><div class="subtitle">Gabinete da Presidência · Ambiente de simulação</div></div></div>
+ <div class="header-right"><span class="chip" id="dateChip">Janeiro de 2027</span><span class="chip"><strong>●</strong> SIMULAÇÃO ATIVA</span><button class="btn secondary small" onclick="exportSave()">Exportar</button><button class="btn secondary small" onclick="document.getElementById('importFile').click()">Importar</button><input id="importFile" type="file" accept=".json" hidden onchange="importSave(event)"></div>
+</div></header>
+<main>
+<nav id="nav">
+ <div class="navlabel">Governo</div>
+ <button class="active" data-page="inicio"><span class="navicon">▦</span>Visão geral</button>
+ <button data-page="economia"><span class="navicon">⌁</span>Economia</button>
+ <button data-page="social"><span class="navicon">◎</span>Indicadores sociais</button>
+ <button data-page="orcamento"><span class="navicon">▣</span>Orçamento</button>
+ <div class="navlabel">Política</div>
+ <button data-page="congresso"><span class="navicon">▥</span>Congresso</button>
+ <button data-page="propostas"><span class="navicon">＋</span>Projetos de lei</button>
+ <button data-page="ministerios"><span class="navicon">▤</span>Ministérios</button>
+ <button data-page="partidos"><span class="navicon">♙</span>Partidos</button>
+  <button data-page="eleicoes"><span class="navicon">▣</span>Eleições</button>
+ <div class="navlabel">Estado</div>
+ <button data-page="instituicoes"><span class="navicon">⚖</span>Instituições</button>
+</nav>
+<section class="content">
+<section class="page active" id="inicio">
+ <div class="pagehead"><div><h1>Painel presidencial</h1><p class="lead">Resumo do país, agenda e situação política do governo.</p></div><button class="btn" onclick="advanceMonth()">Avançar um mês →</button></div>
+ <div class="grid" id="mainMetrics"></div>
+ <div class="split">
+  <div class="stack">
+   <div class="panel"><h2>Agenda presidencial</h2><p id="agendaText" class="muted">Início do mandato. Defina prioridades e construa apoio no Congresso.</p><div class="row"><div><span class="muted">Aprovação popular</span><div class="progress"><i id="approvalBar" style="width:54%"></i></div></div><strong id="approvalValue">54%</strong></div><div class="kv"><span>Capital político</span><strong id="politicalCapital">50</strong></div><div class="kv"><span>Confiança do mercado</span><strong id="marketConfidence">50/100</strong></div></div>
+   <div class="panel"><h2>Últimos acontecimentos</h2><div id="eventLog"></div></div>
+  </div>
+  <div class="panel"><h2>Situação institucional</h2><div id="institutionSummary"></div><h3>Próximo marco</h3><p id="nextMilestone" class="muted">Revisão mensal dos indicadores nacionais.</p><button class="btn secondary small" onclick="showPage('congresso')">Abrir Congresso</button></div>
+ </div>
+ <div class="notice">Este é um jogo educativo. Indicadores, partidos, votações e eventos são fictícios e não representam dados oficiais em tempo real.</div>
+</section>
+<section class="page" id="economia">
+ <div class="pagehead"><div><h1>Economia e mercado</h1><p class="lead">Indicadores macroeconômicos e decisões do Poder Executivo.</p></div></div>
+ <div class="grid" id="econMetrics"></div>
+ <div class="panel"><h2>Decisão econômica</h2><p class="muted">As medidas têm efeitos simulados sobre atividade, arrecadação, inflação e aprovação.</p><div class="formgrid"><div><label>Medida</label><select id="econChoice"><option value="investment">Ampliar investimento público</option><option value="tax">Reduzir impostos</option><option value="spending">Conter despesas</option><option value="credit">Estimular crédito</option><option value="productivity">Programa de produtividade</option><option value="interest">Reduzir juros (pressão sobre inflação)</option></select></div><div><label>Intensidade</label><select id="econLevel"><option value="1">Moderada</option><option value="2">Forte</option></select></div></div><button class="btn" style="margin-top:12px" onclick="economicDecision()">Aplicar medida</button></div>
+</section>
+<section class="page" id="social">
+ <div class="pagehead"><div><h1>Indicadores sociais</h1><p class="lead">Condições de vida e desenvolvimento humano.</p></div></div>
+ <div class="grid" id="socialMetrics"></div>
+ <div class="panel"><h2>Políticas públicas</h2><p class="muted">Prioridades sociais podem produzir resultados graduais, com custos orçamentários.</p><div class="row"><button class="btn" onclick="socialPolicy('education')">Plano de educação</button><button class="btn secondary" onclick="socialPolicy('health')">Fortalecer saúde</button><button class="btn secondary" onclick="socialPolicy('income')">Proteção de renda</button></div></div>
+</section>
+<section class="page" id="orcamento">
+ <div class="pagehead"><div><h1>Orçamento federal</h1><p class="lead">Receitas, despesas, resultado fiscal e alocação de investimentos.</p></div></div>
+ <div class="grid" id="budgetMetrics"></div>
+ <div class="split"><div class="panel"><h2>Autorizar investimento</h2><label>Área</label><select id="budgetArea"><option value="education">Educação</option><option value="health">Saúde</option><option value="infrastructure">Infraestrutura</option><option value="security">Segurança pública</option><option value="science">Ciência e tecnologia</option><option value="environment">Meio ambiente</option></select><label>Valor (R$ bilhões)</label><input id="budgetValue" type="number" min="1" max="150" value="5"><button class="btn" onclick="invest()">Autorizar despesa</button><p class="muted" id="budgetMessage"></p></div><div class="panel"><h2>Despesas por área</h2><div id="budgetList"></div></div></div>
+</section>
+<section class="page" id="congresso">
+ <div class="pagehead"><div><h1>Congresso Nacional</h1><p class="lead">Câmara dos Deputados e Senado Federal, negociação e votação.</p></div></div>
+ <div class="grid" id="congressMetrics"></div>
+ <div class="split"><div class="panel"><h2>Articulação política</h2><p class="muted">Negocie com lideranças para ampliar apoio. A articulação consome capital político e não garante votos.</p><button class="btn" onclick="negotiate()">Iniciar rodada de negociação</button><div id="negotiationResult" class="muted" style="margin-top:10px"></div><h3>Capital político</h3><div class="progress"><i id="capitalBar" style="width:50%"></i></div><p class="muted">Capital disponível: <strong id="capitalValue">50</strong>/100</p></div><div class="panel"><h2>Composição simulada</h2><div id="chamberBars"></div></div></div>
+ <div class="panel"><h2>Matérias em tramitação</h2><div id="congressBills"></div></div>
+</section>
+<section class="page" id="propostas">
+ <div class="pagehead"><div><h1>Projetos de lei</h1><p class="lead">Apresente propostas e acompanhe cada etapa da tramitação legislativa.</p></div></div>
+ <div class="panel"><h2>Nova proposta do Executivo</h2><div class="formgrid"><div><label>Título</label><input id="plTitle" maxlength="100" placeholder="Ex.: Programa Nacional de..."></div><div><label>Área temática</label><select id="plArea"><option>Educação</option><option>Saúde</option><option>Economia</option><option>Infraestrutura</option><option>Meio ambiente</option><option>Segurança pública</option><option>Administração pública</option></select></div></div><label>Objetivo e resumo</label><textarea id="plDesc" placeholder="Descreva o objetivo, o público atendido e as medidas principais."></textarea><button class="btn" onclick="createPL()">Protocolar projeto</button></div>
+ <div class="panel"><h2>Carteira legislativa</h2><p class="muted">Na etapa final, escolha entre sancionar ou vetar o projeto.</p><div id="plList"></div></div>
+</section>
+<section class="page" id="ministerios">
+ <div class="pagehead"><div><h1>Ministérios</h1><p class="lead">Composição da equipe e nomeações do governo.</p></div></div>
+ <div class="split"><div class="panel"><h2>Nomear ministro(a)</h2><label>Ministério</label><select id="ministry"><option>Fazenda</option><option>Planejamento e Orçamento</option><option>Educação</option><option>Saúde</option><option>Justiça e Segurança Pública</option><option>Defesa</option><option>Meio Ambiente</option><option>Transportes</option><option>Relações Exteriores</option><option>Desenvolvimento Social</option></select><label>Nome</label><input id="ministerName" placeholder="Nome fictício ou personagem"><button class="btn" onclick="appoint()">Confirmar nomeação</button></div><div class="panel"><h2>Equipe ministerial</h2><div id="ministryList"></div></div></div>
+</section>
+<section class="page" id="partidos">
+ <div class="pagehead"><div><h1>Partidos e eleições</h1><p class="lead">Cadastre partidos fictícios para compor as chapas e alianças eleitorais.</p></div></div>
+ <div class="grid" id="electionMetrics"></div>
+ <div class="split"><div class="panel"><h2>Registrar partido fictício</h2><label>Sigla</label><input id="partyAcronym" maxlength="8" placeholder="Ex.: PNR"><label>Nome</label><input id="partyName" placeholder="Nome do partido"><button class="btn" onclick="createParty()">Registrar partido</button></div><div class="panel"><h2>Partidos cadastrados</h2><div id="partyList"></div></div></div>
+ <div class="panel"><h2>Calendário eleitoral</h2><p id="electionInfo" class="muted"></p><p class="muted">A campanha e a votação presidencial estão na seção Eleições.</p></div>
+</section>
+
+<section class="page" id="eleicoes">
+ <div class="pagehead"><div><h1>Eleições presidenciais</h1><p class="lead">Organize sua candidatura, faça campanha e dispute o voto em todo o país.</p></div><span class="tag">Ciclo eleitoral 2030</span></div>
+ <div class="notice">Esta é uma simulação fictícia inspirada no sistema eleitoral brasileiro. Os candidatos, pesquisas e resultados não representam previsões nem dados reais.</div>
+ <div class="grid" id="electionDashboard"></div>
+ <div class="split">
+  <div class="panel">
+   <h2>Registro de candidatura</h2>
+   <p class="muted">Cadastre a chapa que disputará a Presidência e a Vice-Presidência.</p>
+   <label>Nome do candidato à Presidência</label><input id="candidateName" maxlength="70" placeholder="Nome do candidato">
+   <label>Nome do candidato a vice</label><input id="viceName" maxlength="70" placeholder="Nome do vice">
+   <label>Partido</label><select id="candidateParty"></select>
+   <label>Plano de governo</label><textarea id="candidatePlatform" maxlength="900" placeholder="Resuma as prioridades do governo para o próximo mandato."></textarea>
+   <button class="btn" onclick="registerCandidacy()">Registrar candidatura</button>
+   <p id="candidateMessage" class="muted"></p>
+  </div>
+  <div class="panel">
+   <h2>Sua campanha</h2>
+   <div id="campaignStatus" class="muted">Registre uma candidatura para começar a campanha.</div>
+   <div class="kv"><span>Força de campanha</span><strong id="campaignStrength">0</strong></div>
+   <div class="progress"><i id="campaignBar" style="width:0%"></i></div>
+   <div class="kv"><span>Capital político</span><strong id="campaignCapital">0</strong></div>
+   <h3>Atividades eleitorais</h3>
+   <div class="stack">
+    <button class="btn secondary" onclick="campaignAction('rally')">Realizar comícios</button>
+    <button class="btn secondary" onclick="campaignAction('debate')">Participar de debate</button>
+    <button class="btn secondary" onclick="campaignAction('alliances')">Negociar alianças</button>
+    <button class="btn secondary" onclick="campaignAction('program')">Divulgar plano de governo</button>
+   </div>
+   <p id="campaignFeedback" class="muted"></p>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Pesquisas eleitorais simuladas</h2>
+  <p class="muted">Acompanhe a intenção de voto fictícia antes da votação. Os números variam conforme a campanha e os indicadores do mandato.</p>
+  <div id="pollingPanel"></div>
+  <button class="btn secondary small" onclick="updatePolling()">Atualizar pesquisa</button>
+ </div>
+ <div class="panel">
+  <h2>Calendário eleitoral</h2>
+  <div id="electionCalendar"></div>
+  <div class="row">
+   <button class="<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Presidência — Simulador de Governo</title>
 <style>
